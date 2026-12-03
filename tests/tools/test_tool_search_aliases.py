@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from tools import tool_search as ts
+from tools import deferral as ts
 
 KNOWN = [
     "mcp__shodan__search", "mcp__shodan__count", "mcp__shodan__host", "mcp__shodan__cve",

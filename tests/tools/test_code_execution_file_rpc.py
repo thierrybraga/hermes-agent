@@ -14,7 +14,7 @@ from tools.code_execution_rpc import _rpc_poll_loop
 
 
 CALLS = {
-    "web_search": {"query": "fixture", "limit": 3},
+    "web_search": {"query": "fixture", "limit": 3, "mode": "default"},
     "web_extract": {"urls": ["https://example.test"], "char_limit": 3000},
     "read_file": {"path": "reference", "offset": 2, "limit": 4},
     "write_file": {"path": "output", "content": "café", "cross_profile": False},
@@ -53,7 +53,7 @@ def test_generated_file_rpc_kwargs_correlation_and_authority(tmp_path, monkeypat
         seen.append((name, args.copy()))
         return json.dumps({"name": name, "args": args})
 
-    monkeypatch.setattr("model_tools.handle_function_call", dispatch)
+    monkeypatch.setattr("tools.calls.handle_function_call", dispatch)
 
     class Shell:
         def execute(self, command, cwd=None, timeout=None, stdin_data=None):

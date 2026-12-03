@@ -87,7 +87,7 @@ def test_collapsed_server_lists_its_domains():
 
 def test_validation_error_echoes_only_the_failing_property():
     """A failed tool_call returns the schema slice to fix, not every property again."""
-    from tools.tool_search import validate_deferred_call_args
+    from tools.deferral import validate_deferred_call_args
 
     properties = {"uf": {"type": "string"}, "ano": {"type": "integer"},
                   **{f"filtro_{i}": {"type": "string", "description": "x" * 200} for i in range(10)}}

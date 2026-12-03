@@ -1,10 +1,10 @@
 ---
 name: tars-relatorio
-description: "TARS status report: done, pending, waiting on operator."
-version: 0.2.0
+description: "TARS status report: done, pending, awaiting approval."
+version: 0.3.0
 author: Thierry Braga (thierrybraga), Hermes Agent
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux]
 metadata:
   hermes:
     tags: [TARS, Status, Report, Briefing, Productivity]
@@ -22,6 +22,11 @@ Um retrato curto de tudo o que está em andamento, no formato fixo do TARS.
 - Fechamento de uma revisão ou de um briefing.
 
 Não use para responder uma pergunta pontual: responda direto.
+
+## Prerequisites
+
+- Opcionais, cada um vira uma seção: toolset kanban (`kanban_list`) e `cronjob_manage`. O que faltar entra no relatório como "não consegui ver", nunca some em silêncio.
+- Volume do gateway em `/opt/data` (container TARS), onde fica `workspace/tars/ultimo-relatorio.md`.
 
 ## Procedure
 

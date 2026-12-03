@@ -13,7 +13,7 @@ import pytest
 from agent.tool_dispatch_helpers import _peel_bridge_call
 from tools.connectors.gateway.bridge import ConnectorLeg, connector_describe
 from tools.connectors.gateway.errors import GatewayAuthError
-from tools.tool_search import (
+from tools.deferral import (
     CONNECTOR_BATCH_SENTINEL,
     ToolSearchConfig,
     assemble_tool_defs,
@@ -21,7 +21,7 @@ from tools.tool_search import (
     dispatch_tool_search,
     resolve_underlying_call,
 )
-from tools.tool_search_validation import normalize_tool_call_entries
+from tools.deferral import normalize_tool_call_entries
 
 
 def _tool_search_description(tool_defs):
@@ -103,9 +103,11 @@ def test_resolve_unknown_name_points_at_tool_search_not_direct_call():
                       handler=lambda a, **kw: "{}",
                       schema={"name": "mcp__mempalace__mempalace_search", "description": "x",
                               "parameters": {"type": "object", "properties": {}}})
-    _, _, err = resolve_underlying_call({"name": "mempalace_search", "arguments": {}})
+    # Fork (TARS): a bare suffix naming exactly one deferred MCP tool resolves to it
+    # (tools.deferral.resolve_tool_alias) instead of bouncing back a "Did you mean" error.
+    resolved, _, err = resolve_underlying_call({"name": "mempalace_search", "arguments": {}})
     registry.deregister("mcp__mempalace__mempalace_search")
-    assert "Did you mean 'mcp__mempalace__mempalace_search'?" in err
+    assert resolved == "mcp__mempalace__mempalace_search" and err is None
     _, _, err = resolve_underlying_call({"name": "read_file", "arguments": {}})
     assert "directly-listed tool" in err and "not a known tool" not in err
 
@@ -518,9 +520,9 @@ def _connectors_on(monkeypatch, client_factory):
 
 
 def _tool_call(calls):
-    import model_tools
+    from tools import calls as call_path
 
-    return json.loads(model_tools.handle_function_call(
+    return json.loads(call_path.handle_function_call(
         "tool_call", {"calls": calls}, enabled_toolsets=["connections"], session_id="bridge-session",
         skip_pre_tool_call_hook=True, skip_tool_request_middleware=True,
         skip_tool_execution_middleware=True))

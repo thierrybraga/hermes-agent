@@ -1,10 +1,10 @@
 ---
 name: mcp-brasil
 description: "Dados públicos do Brasil: IBGE, TSE, Câmara, Pix, SUS."
-version: 1.0.0
+version: 1.1.0
 author: Thierry Braga (thierrybraga), Hermes Agent
 license: MIT
-platforms: [linux, macos, windows]
+platforms: [linux]
 metadata:
   hermes:
     tags: [MCP, Brasil, Dados-Publicos, Governo, IBGE, TSE, Transparencia, Telegram]
@@ -14,12 +14,32 @@ metadata:
 
 # Dados públicos do Brasil (MCP Brasil)
 
-Procedimento para consultar o servidor `mcp-brasil` (cerca de 550 ferramentas de leitura, de 70 fontes oficiais) e responder no Telegram. Substitui a antiga `public-data-retrieval-workflow`.
+Procedimento para consultar o servidor `mcp-brasil` (cerca de 550 ferramentas de leitura, de 70 fontes oficiais) e responder no Telegram.
 
 ## When to Use
 
 - Qualquer pedido de dado público brasileiro: população, PIB, eleições, deputados e senadores, gastos públicos, contratos, Pix, saúde, educação, segurança pública, clima e queimadas, combustíveis, aviação, jurisprudência.
 - Não use para notícias do dia (use busca web) nem para dado pessoal de alguém (FGTS, INSS, CPF de terceiros).
+
+## Prerequisites
+
+- O serviço `mcp-brasil` do `docker-compose.windows.yml` no ar e registrado no gateway como servidor MCP `mcp-brasil` (detalhes em `docker/mcp-brasil/README.md` do repositório).
+- O índice `/opt/data/TOOLS.md` gerado no volume do gateway; é o plano B do passo 2.
+- Teste rápido: `hermes mcp test mcp-brasil` pelo `terminal`. Se falhar, avise o operador em uma linha e não invente o dado.
+
+## How to Run
+
+As ferramentas do MCP não vêm carregadas na conversa: ache com `tool_search`, leia o contrato com `tool_describe` e execute com `tool_call` usando o nome completo (`mcp__mcp_brasil__<ferramenta>`).
+
+## Quick Reference
+
+Rotas já validadas; use-as antes de sair procurando.
+
+- **População ou indicador de município:** `ibge_consultar_agregado` com `indicador='populacao'` e `municipio='<código IBGE de 7 dígitos>'`. Sem o código, ache-o antes com `ibge_buscar_municipios`. Ex.: Senhora de Oliveira/MG = `3166006`. Não use a web como substituto se o MCP estiver conectado.
+- **Senado:** `senado_perfil_senador_completo` com o código da busca por nome; matéria com `senado_consultar_materia` e um texto único como `PL 1000/2024`. Não envie `queries` para `senado_buscar_materia`.
+- **Câmara:** ID pela busca de deputados; gastos com `camara_consultar_gastos` e um texto com ID e período (`deputado 74646, janeiro de 2024`); perfil com `camara_perfil_deputado_completo`.
+- **Pix:** `pix_transacoes_por_municipio` (município/UF), `pix_estatisticas_nacionais` (país), `pix_contestacoes_fraudes_med` (contestações/MED). São agregados: nunca descreva como transações individuais nem como fraude confirmada.
+- **Contratos federais:** `compras_contratosgovbr_empenhos_contrato`, `..._faturas_contrato`, `..._historico_contrato`, `..._terceirizados_contrato`.
 
 ## Procedure
 
@@ -29,14 +49,6 @@ Procedimento para consultar o servidor `mcp-brasil` (cerca de 550 ferramentas de
 4. **Chamar.** `tool_call` com o nome completo. Em fluxo busca → detalhe, passe à segunda ferramenta só o identificador devolvido pela primeira.
 5. **Várias leituras de uma vez** (ex.: 3 municípios, 4 deputados): prefira `executar_lote` do próprio MCP Brasil, que roda as consultas em paralelo numa chamada. Descreva-o antes, como qualquer ferramenta; dentro do lote, cada consulta usa o nome sem o prefixo (`camara_buscar_proposicao`, não `mcp__mcp_brasil__camara_buscar_proposicao`).
 6. **Responder** no formato abaixo.
-
-## Rotas conhecidas
-
-- **População ou indicador de município:** `ibge_consultar_agregado` com `indicador='populacao'` e `municipio='<código IBGE de 7 dígitos>'`. Sem o código, ache-o antes com `ibge_buscar_municipios`. Ex.: Senhora de Oliveira/MG = `3166006`. Não use a web como substituto se o MCP estiver conectado.
-- **Senado:** `senado_perfil_senador_completo` com o código da busca por nome; matéria com `senado_consultar_materia` e um texto único como `PL 1000/2024`. Não envie `queries` para `senado_buscar_materia`.
-- **Câmara:** ID pela busca de deputados; gastos com `camara_consultar_gastos` e um texto com ID e período (`deputado 74646, janeiro de 2024`); perfil com `camara_perfil_deputado_completo`.
-- **Pix:** `pix_transacoes_por_municipio` (município/UF), `pix_estatisticas_nacionais` (país), `pix_contestacoes_fraudes_med` (contestações/MED). São agregados: nunca descreva como transações individuais nem como fraude confirmada.
-- **Contratos federais:** `compras_contratosgovbr_empenhos_contrato`, `..._faturas_contrato`, `..._historico_contrato`, `..._terceirizados_contrato`.
 
 ## Formato no Telegram
 
