@@ -1,7 +1,7 @@
 ---
 name: tars-missao
 description: "Turn a long request into a kanban mission and report back."
-version: 0.2.0
+version: 0.3.0
 author: Thierry Braga (thierrybraga), Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -22,6 +22,11 @@ Transforma um pedido longo em um cartão do kanban, para o trabalho seguir em se
 - O operador diz "deixa rodando", "me avisa quando terminar" ou "toca isso".
 
 Não use para perguntas que se resolvem em uma resposta, nem para rotinas recorrentes (proponha cron).
+
+## Prerequisites
+
+- Toolset kanban ligado na plataforma da conversa (`kanban_create` visível). Sem ele, veja o primeiro item de Pitfalls.
+- Dispatcher do kanban rodando no gateway, para o cartão virar worker.
 
 ## Procedure
 
