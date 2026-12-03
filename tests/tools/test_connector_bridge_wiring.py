@@ -103,9 +103,11 @@ def test_resolve_unknown_name_points_at_tool_search_not_direct_call():
                       handler=lambda a, **kw: "{}",
                       schema={"name": "mcp__mempalace__mempalace_search", "description": "x",
                               "parameters": {"type": "object", "properties": {}}})
-    _, _, err = resolve_underlying_call({"name": "mempalace_search", "arguments": {}})
+    # Fork (TARS): a bare suffix naming exactly one deferred MCP tool resolves to it
+    # (tools.deferral.resolve_tool_alias) instead of bouncing back a "Did you mean" error.
+    resolved, _, err = resolve_underlying_call({"name": "mempalace_search", "arguments": {}})
     registry.deregister("mcp__mempalace__mempalace_search")
-    assert "Did you mean 'mcp__mempalace__mempalace_search'?" in err
+    assert resolved == "mcp__mempalace__mempalace_search" and err is None
     _, _, err = resolve_underlying_call({"name": "read_file", "arguments": {}})
     assert "directly-listed tool" in err and "not a known tool" not in err
 
